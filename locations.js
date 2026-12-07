@@ -309,25 +309,33 @@ const GENERAL_BUSINESS_ROOTS = [
   "taksi", "otopark", "vale", "emanet", "camasir", "utu", "hali", "perde", "mobilya"
 ];
 
+function isGibberishTR(norm) {
+  if (norm.length < 3) return true;
+  if (/^\d+$/.test(norm)) return true;
+  if (!/[aeiou]/.test(norm)) return true;
+  if (/(.)\1{3,}/.test(norm)) return true;
+  if (/[bcdfghjklmnpqrstvwxyz]{5,}/.test(norm)) return true;
+  const mash = ["asdf", "qwer", "zxcv", "hjkl", "sdfg", "dfgh", "fghj", "test", "deneme", "aaaa", "sdfs"];
+  if (mash.some((m) => norm.includes(m))) return true;
+  return false;
+}
+
+const SHOP_SUFFIX_RE = /(ci|cu|lik|hane|evi|salonu|atolye|merkez|dukkan|magaza|ofis|kafe|bar|market|tamir|servis|kiralama|bakim)$/;
+
 function evaluateBusinessIdea(rawInput, loc) {
   const norm = normalizeTR(rawInput);
-  if (norm.length < 3) {
-    return { accepted: false, reason: "Biraz daha net bir dükkan veya iş fikri yaz (en az 3 harf)!" };
-  }
-  // Reject obvious keyboard mash (no Turkish/Latin vowels or repeated chars)
-  if (!/[aeiou]/.test(norm) || /(.)\1{3,}/.test(norm)) {
-    return { accepted: false, reason: "Bu pek gerçek bir dükkan adına benzemiyor. Süre bitmeden başka fikir dene!" };
+  if (isGibberishTR(norm)) {
+    return { accepted: false, reason: "Anlamlı bir dükkan veya iş fikri yaz (ör. çamaşırhane, oto anahtarcı)!" };
   }
 
-  // Deterministic slight variance based on input so identical answers feel crisp
   let hash = 0;
   for (let i = 0; i < norm.length; i++) hash = (hash * 31 + norm.charCodeAt(i)) % 1000;
 
   const matchesList = (list) => list.some((kw) => norm.includes(kw) || (kw.length >= 5 && norm.split(" ").some((w) => w.length >= 4 && kw.includes(w))));
 
-  // 1. Check TEKEL (Monopoly / Genius niche) FIRST so "gece çorbacı" or "ders çalışma kafe" beats generic "kafe"!
+  // 1. TEKEL (Monopoly / Genius niche)
   if (matchesList(loc.monopoly)) {
-    const profit = 200000 + Math.floor((hash % 5) * 12500); // 200K - 250K ₺
+    const profit = 200000 + Math.floor((hash % 5) * 12500);
     return {
       accepted: true,
       tier: "tekel",
@@ -338,9 +346,9 @@ function evaluateBusinessIdea(rawInput, loc) {
     };
   }
 
-  // 2. Check SOLID (Smart, steady profit)
+  // 2. SOLID (Smart, steady profit)
   if (matchesList(loc.solid)) {
-    const profit = 105000 + Math.floor((hash % 5) * 11000); // 105K - 149K ₺
+    const profit = 110000 + Math.floor((hash % 5) * 10000);
     return {
       accepted: true,
       tier: "solid",
@@ -351,9 +359,9 @@ function evaluateBusinessIdea(rawInput, loc) {
     };
   }
 
-  // 3. Check CLICHE (Everyone opens this -> competition kills margin!)
+  // 3. CLICHE (Everyone opens this -> competition kills margin!)
   if (matchesList(loc.cliche)) {
-    const profit = 15000 + Math.floor((hash % 4) * 5000); // 15K - 30K ₺
+    const profit = 15000 + Math.floor((hash % 4) * 5000);
     return {
       accepted: true,
       tier: "cliche",
@@ -364,23 +372,30 @@ function evaluateBusinessIdea(rawInput, loc) {
     };
   }
 
-  // 4. Check General Valid Business Root (creative wildcard!)
-  if (GENERAL_BUSINESS_ROOTS.some((r) => norm.includes(r))) {
-    const profit = 75000 + Math.floor((hash % 6) * 12000); // 75K - 135K ₺
+  // 4. General Valid Business Root or Turkish Shop Suffix (-ci, -hane, -evi, etc.)
+  const words = norm.split(" ");
+  const hasShopFeel = GENERAL_BUSINESS_ROOTS.some((r) => norm.includes(r)) || words.some((w) => w.length >= 5 && SHOP_SUFFIX_RE.test(w));
+  if (hasShopFeel) {
+    const profit = 90000 + Math.floor((hash % 5) * 11000);
     return {
       accepted: true,
       tier: "mid",
       profit,
       emoji: "🟨",
-      badge: "💡 FARKLI DENEME",
-      comment: `Sıradışı bir hamle! "${rawInput.trim()}" burada niş bir kitle buldu ve fena olmayan ciro yaptı.`
+      badge: "💡 ÖZGÜN FİKİR",
+      comment: `Farklı bir bakış! "${rawInput.trim()}" bu caddede kendi özel müşterisini çekmeyi başardı.`
     };
   }
 
-  // 5. Reject unrecognized / nonsense input so player can retry before 30s runs out (just like koyun.online!)
+  // 5. Accept any real Turkish phrase as a creative wildcard (ZERO unfair rejections!)
+  const profit = 65000 + Math.floor((hash % 5) * 9000);
   return {
-    accepted: false,
-    reason: `"${rawInput.trim()}" burada tutacak bir dükkan/iş olarak tanınmadı. Süre bitmeden başka bir fikir dene!`
+    accepted: true,
+    tier: "mid",
+    profit,
+    emoji: "🟨",
+    badge: "🎲 RİSKLİ DENEME",
+    comment: `Cesur ve sıradışı hamle! "${rawInput.trim()}" meraktan müşteri çekti, fena olmayan bir ciro yaptı.`
   };
 }
 

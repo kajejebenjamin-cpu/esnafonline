@@ -1,6 +1,6 @@
 // TEKEL! — Core Game Controller (Daily Street, Endless Market, URL Challenge & Story Export)
 (() => {
-  const ROUND_SECONDS = 30;
+  const ROUND_SECONDS = 35;
   const TOTAL_ROUNDS = 5;
 
   const screens = {
@@ -224,7 +224,10 @@
     dockFeedback.className = "dock-hint";
     dockFeedback.textContent = "Buraya kimsenin açmadığı ama tutacak bir dükkan/iş yaz:";
     answerInput.value = "";
-    hintChips.innerHTML = `<span class="hint-chip">💡 ${loc.audienceHint}</span>`;
+    hintChips.innerHTML = `
+      <span class="hint-chip">💡 ${loc.audienceHint}</span>
+      <span class="hint-chip">🧭 İpucu: Kiralama · Acil Hizmet · Niş Ürün</span>
+    `;
 
     setTimeout(() => answerInput.focus(), 60);
 
