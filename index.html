@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tekel! · Günlük Türkçe ticaret ve dükkan açma oyunu</title>
+  <meta name="description" content="Tekel: Herkesin açtığı dükkan batar. 5 lokasyonda kimsenin aklına gelmeyen ama tutacak dükkanı aç, piyasayı kapat!" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-screen animated Turkish shopping street canvas -->
+  <canvas id="streetCanvas" aria-hidden="true"></canvas>
+
+  <!-- Floating audio controls on landing -->
+  <div class="top-controls" id="landingControls">
+    <button class="icon-btn" id="musicToggleLanding" aria-label="Müzik" aria-pressed="true" title="Müzik">🎵</button>
+    <button class="icon-btn" id="sfxToggleLanding" aria-label="Ses efektleri" aria-pressed="true" title="Ses efektleri">🔊</button>
+  </div>
+
+  <main class="stage">
+
+    <!-- ==================== LANDING SCREEN ==================== -->
+    <section id="landingScreen" class="card landing-card" aria-label="Ana menü">
+      <div class="brand-badge" aria-hidden="true">🏪</div>
+      <h1 class="brand-title">TEKEL!</h1>
+      <p class="brand-motto">herkesin açtığı dükkan batar — boşluğu bul, piyasayı kapat</p>
+
+      <!-- Incoming URL Challenge Banner -->
+      <div id="challengeBanner" class="challenge-banner" hidden>
+        <div class="challenge-banner-text" id="challengeBannerText">⚔️ Bir arkadaşın sana meydan okudu!</div>
+        <button id="btnAcceptChallenge" class="btn-primary btn-gold" type="button">Aynı 5 Lokasyonda Kapış →</button>
+      </div>
+
+      <div class="mode-stack">
+        <button id="btnDaily" class="mode-btn mode-daily">
+          <div class="mode-btn-top">
+            <span class="mode-name">Günün Caddesi <span id="dailyNumber">#1</span></span>
+            <span class="mode-pill" id="dailyStatusPill">GÜNLÜK</span>
+          </div>
+          <span class="mode-desc">Bugün herkes aynı 5 lokasyonda dükkan açıyor. Günde bir kez oynanır.</span>
+        </button>
+
+        <button id="btnEndless" class="mode-btn mode-endless">
+          <div class="mode-btn-top">
+            <span class="mode-name">Sonsuz Piyasa</span>
+            <span class="mode-pill" id="poolCountPill">25 LOKASYON</span>
+          </div>
+          <span class="mode-desc">Her oyunda 5 yeni lokasyon. İstediğin kadar dükkan aç, rekor kır.</span>
+        </button>
+      </div>
+
+      <div class="accordion-group">
+        <details class="accordion">
+          <summary>Nasıl oynanır</summary>
+          <div class="accordion-body">
+            <p>Her oyunda <strong>5 farklı Türkiye lokasyonu</strong> gelir. Her biri için <strong>30 saniyen</strong> var.</p>
+            <p>O lokasyonda <strong>hangi dükkanı / işi açacağını</strong> yaz.</p>
+            <p><strong>🐑 Klişe fikirler</strong> (ör. üniversite önüne <em>kahveci / çiğköfteci</em>): Rekabetten kâr bölünür (<strong>+10K – +30K ₺</strong>).</p>
+            <p><strong>📈 Sağlam niş fikirler:</strong> Düzenli müşteri toplar (<strong>+100K – +150K ₺</strong>).</p>
+            <p><strong>👑 Kimsenin aklına gelmeyen ama cuk oturan işler:</strong> <strong>TEKEL</strong> olursun (<strong>+200K – +250K ₺</strong>)!</p>
+            <p>5 lokasyon sonunda <strong>500.000 ₺</strong> geçersen <em>Usta Esnaf</em>, <strong>850.000 ₺</strong> geçersen <em>Piyasa Tekeli</em> olursun!</p>
+          </div>
+        </details>
+
+        <details class="accordion">
+          <summary>💡 Lokasyon öner</summary>
+          <div class="accordion-body">
+            <form id="suggestForm" class="suggest-form">
+              <textarea id="suggestInput" rows="2" maxlength="160" placeholder="ör. Havalimanı servis durağı yanı, gece 03:00 yolcuları"></textarea>
+              <div class="suggest-footer">
+                <span class="muted-note">Anonim kaydedilir.</span>
+                <button type="submit" class="btn-small">Gönder</button>
+              </div>
+              <p id="suggestMsg" class="inline-feedback" hidden></p>
+            </form>
+          </div>
+        </details>
+      </div>
+
+      <footer class="landing-footer">
+        <span id="dailyCountdownText">Yeni cadde gece 00:00'da</span>
+        <span>·</span>
+        <span>Üyeliksiz &amp; Anonim</span>
+      </footer>
+    </section>
+
+    <!-- ==================== IN-GAME SCREEN ==================== -->
+    <section id="gameScreen" class="game-layout" hidden aria-label="Oyun ekranı">
+      <header class="card hud-card">
+        <div class="hud-row">
+          <div class="hud-left">
+            <span class="hud-badge" id="roundLabel">Dükkan 1/5</span>
+            <span class="hud-mode" id="modeLabel">GÜNÜN CADDESİ</span>
+          </div>
+          <div class="hud-right">
+            <span class="hud-timer" id="timerLabel">30 sn</span>
+            <span class="hud-score" id="scoreLabel">0 ₺</span>
+            <button id="btnExitGame" class="mini-btn" title="Ana sayfaya dön">Çık</button>
+            <button id="musicToggleGame" class="mini-btn" aria-label="Müzik" aria-pressed="true">🎵</button>
+            <button id="sfxToggleGame" class="mini-btn" aria-label="Ses efektleri" aria-pressed="true">🔊</button>
+          </div>
+        </div>
+
+        <div class="cash-track-wrap">
+          <div class="cash-track">
+            <div class="cash-fill" id="cashFill" style="width: 0%"></div>
+            <div class="cash-mark" style="left: 50%"></div>
+            <div class="cash-mark mark-gold" style="left: 85%"></div>
+          </div>
+          <div class="goal-hint" id="goalHint">🎯 Hedef: 500K ₺ Usta Esnaf · 850K ₺ Piyasa Tekeli</div>
+        </div>
+
+        <div class="loc-meta-row">
+          <span class="loc-tag" id="locTag">ÜNİVERSİTE ÖNÜ</span>
+          <span class="loc-rent" id="locRent">Kira: 45.000 ₺</span>
+        </div>
+        <h2 class="loc-prompt" id="locPrompt">Lokasyon yükleniyor...</h2>
+
+        <div class="timer-bar-bg">
+          <div class="timer-bar-fill" id="timerBarFill" style="width: 100%"></div>
+        </div>
+      </header>
+
+      <!-- Open Full-Bleed Animated Street Center -->
+      <div class="open-stage-spacer">
+        <div id="canvasOverlayMsg" class="canvas-pill" hidden></div>
+      </div>
+
+      <!-- Bottom Input / Result Dock -->
+      <div class="card dock-card">
+        <div id="playPhase">
+          <p class="dock-hint" id="dockFeedback">Buraya kimsenin açmadığı ama tutacak bir dükkan/iş yaz:</p>
+          <form id="answerForm" class="answer-row" autocomplete="off">
+            <input
+              type="text"
+              id="answerInput"
+              class="answer-input"
+              placeholder="ör. 7/24 çamaşırhane, gece çorbacı…"
+              maxlength="42"
+              enterkeyhint="send"
+            />
+            <button type="submit" id="btnSubmit" class="btn-submit">Dükkan Aç</button>
+          </form>
+          <div class="quick-chips" id="hintChips" aria-label="İpucu"></div>
+        </div>
+
+        <div id="revealPhase" hidden>
+          <div class="reveal-top">
+            <span class="reveal-tier" id="revealTier">👑 TEKEL OLDUN!</span>
+            <span class="reveal-profit" id="revealProfit">+230.000 ₺</span>
+          </div>
+          <p class="reveal-comment" id="revealComment">Yorum burada görünecek.</p>
+          <div class="reveal-examples" id="revealExamples"></div>
+          <button id="btnNextRound" class="btn-primary btn-green" type="button">Sonraki Lokasyon →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SUMMARY SCREEN ==================== -->
+    <section id="summaryScreen" class="card summary-card" hidden aria-label="Oyun sonucu">
+      <div class="summary-badge" id="summaryBadge">👑</div>
+      <div class="summary-score-line" id="summaryScoreLine">Toplam Net Kâr: 920.000 ₺</div>
+      <h2 class="summary-rank" id="summaryRank">Piyasa Tekeli</h2>
+      <p class="summary-desc" id="summaryDesc">Caddede rakibin kalmadı, parayı kasa kasa topladın!</p>
+
+      <div id="challengeResultBox" class="challenge-result-box" hidden></div>
+
+      <div class="emoji-grid" id="summaryEmojiGrid"></div>
+      <div class="emoji-legend">⬜ Klişe / Batık · 🟨 İdare Eder · 🟧 Sağlam İş · 🟩 TEKEL</div>
+
+      <details class="accordion breakdown-accordion">
+        <summary>5 Dükkanın Bilançosu</summary>
+        <div id="summaryBreakdown" class="breakdown-list"></div>
+      </details>
+
+      <div class="summary-actions">
+        <button id="btnChallengeLink" class="btn-primary btn-gold" type="button">⚔️ Meydan Oku</button>
+        <button id="btnShareText" class="btn-primary btn-red" type="button">Paylaş</button>
+        <button id="btnShareStory" class="btn-primary btn-story" type="button">📸 Hikâye</button>
+        <button id="btnPlayAgain" class="btn-primary btn-green" type="button">Tekrar oyna</button>
+        <button id="btnBackHome" class="btn-secondary btn-span-full" type="button">Ana sayfa</button>
+      </div>
+
+      <p id="shareToast" class="inline-feedback" hidden></p>
+    </section>
+
+  </main>
+
+  <script src="locations.js"></script>
+  <script src="sound.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
