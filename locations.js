@@ -333,7 +333,7 @@ function evaluateBusinessIdea(rawInput, loc) {
 
   const matchesList = (list) => list.some((kw) => norm.includes(kw) || (kw.length >= 5 && norm.split(" ").some((w) => w.length >= 4 && kw.includes(w))));
 
-  // 1. TEKEL (Monopoly / Genius niche)
+  // 1. TEZGÂH KRALI (Monopoly / Genius niche)
   if (matchesList(loc.monopoly)) {
     const profit = 200000 + Math.floor((hash % 5) * 12500);
     return {
@@ -341,7 +341,7 @@ function evaluateBusinessIdea(rawInput, loc) {
       tier: "tekel",
       profit,
       emoji: "🟩",
-      badge: "👑 TEKEL OLDUN!",
+      badge: "👑 TEZGÂHI KURDUN!",
       comment: `Kimsenin aklına gelmeyen tam nokta atışı bir boşluk yakaladın! "${rawInput.trim()}" önünde kuyruk uzuyor.`
     };
   }

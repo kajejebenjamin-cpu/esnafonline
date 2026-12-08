@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tekel! · Günlük Türkçe ticaret ve dükkan açma oyunu</title>
-  <meta name="description" content="Tekel: Herkesin açtığı dükkan batar. 5 lokasyonda kimsenin aklına gelmeyen ama tutacak dükkanı aç, piyasayı kapat!" />
+  <title>TEZGÂH! · Günlük Türkçe ticaret ve dükkan açma oyunu</title>
+  <meta name="description" content="TEZGÂH!: Herkesin kurduğu tezgâh batar. 5 lokasyonda kimsenin aklına gelmeyen ama tutacak dükkanı aç, piyasayı kapat!" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,8 +22,8 @@
     <!-- ==================== LANDING SCREEN ==================== -->
     <section id="landingScreen" class="card landing-card" aria-label="Ana menü">
       <div class="brand-badge" aria-hidden="true">🏪</div>
-      <h1 class="brand-title">TEKEL!</h1>
-      <p class="brand-motto">herkesin açtığı dükkan batar — boşluğu bul, piyasayı kapat</p>
+      <h1 class="brand-title">TEZGÂH!</h1>
+      <p class="brand-motto">herkesin kurduğu tezgâh batar — boşluğu bul, piyasayı kapat</p>
 
       <!-- Incoming URL Challenge Banner -->
       <div id="challengeBanner" class="challenge-banner" hidden>
@@ -35,7 +35,7 @@
         <button id="btnDaily" class="mode-btn mode-daily">
           <div class="mode-btn-top">
             <span class="mode-name">Günün Caddesi <span id="dailyNumber">#1</span></span>
-            <span class="mode-pill" id="dailyStatusPill">GÜNLÜK</span>
+            <span class="mode-pill mode-pill-live" id="dailyStatusPill">GÜNLÜK</span>
           </div>
           <span class="mode-desc">Bugün herkes aynı 5 lokasyonda dükkan açıyor. Günde bir kez oynanır.</span>
         </button>
@@ -139,14 +139,14 @@
               maxlength="42"
               enterkeyhint="send"
             />
-            <button type="submit" id="btnSubmit" class="btn-submit">Dükkan Aç</button>
+            <button type="submit" id="btnSubmit" class="btn-submit">Tezgâh Aç</button>
           </form>
           <div class="quick-chips" id="hintChips" aria-label="İpucu"></div>
         </div>
 
         <div id="revealPhase" hidden>
           <div class="reveal-top">
-            <span class="reveal-tier" id="revealTier">👑 TEKEL OLDUN!</span>
+            <span class="reveal-tier" id="revealTier">👑 TEZGÂHI KURDUN!</span>
             <span class="reveal-profit" id="revealProfit">+230.000 ₺</span>
           </div>
           <p class="reveal-comment" id="revealComment">Yorum burada görünecek.</p>
@@ -166,7 +166,7 @@
       <div id="challengeResultBox" class="challenge-result-box" hidden></div>
 
       <div class="emoji-grid" id="summaryEmojiGrid"></div>
-      <div class="emoji-legend">⬜ Klişe / Batık · 🟨 İdare Eder · 🟧 Sağlam İş · 🟩 TEKEL</div>
+      <div class="emoji-legend">⬜ Klişe / Batık · 🟨 Özgün · 🟧 Sağlam · 🟩 TEZGÂH KRALI</div>
 
       <details class="accordion breakdown-accordion">
         <summary>5 Dükkanın Bilançosu</summary>

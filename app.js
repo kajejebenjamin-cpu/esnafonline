@@ -114,7 +114,7 @@
 
   function getRankInfo(total) {
     if (total >= 850000) {
-      return { badge: "👑", rank: "Piyasa Tekeli", desc: "Caddede rakibin kalmadı, her sokakta parayı kasa kasa topladın!" };
+      return { badge: "👑", rank: "Tezgâh Kralı", desc: "Caddede rakibin kalmadı, her sokakta parayı kasa kasa topladın!" };
     }
     if (total >= 500000) {
       return { badge: "💼", rank: "Usta Esnaf", desc: "Piyasayı iyi okuyorsun, kiraları rahatça çıkarıp kârı cebe indirdin." };
@@ -183,20 +183,26 @@
     startRound();
   }
 
-  function updateCashHUD() {
+  function updateCashHUD(bump = false) {
     scoreLabel.textContent = formatTL(state.totalProfit);
+    if (bump) {
+      scoreLabel.classList.remove("bump");
+      void scoreLabel.offsetWidth;
+      scoreLabel.classList.add("bump");
+      setTimeout(() => scoreLabel.classList.remove("bump"), 260);
+    }
     const pct = Math.min(100, (state.totalProfit / 1000000) * 100);
     cashFill.style.width = `${pct}%`;
     cashFill.classList.toggle("gold", state.totalProfit >= 850000);
 
     if (state.totalProfit >= 850000) {
-      goalHint.textContent = "👑 PİYASA TEKELİ OLDUN!";
+      goalHint.textContent = "👑 TEZGÂH KRALI OLDUN!";
       goalHint.classList.add("reached");
     } else if (state.totalProfit >= 500000) {
-      goalHint.textContent = `💼 Usta Esnaf oldun! 👑 Tekel için kalan: ${formatTL(850000 - state.totalProfit)}`;
+      goalHint.textContent = `💼 Usta Esnaf oldun! 👑 Kral için kalan: ${formatTL(850000 - state.totalProfit)}`;
       goalHint.classList.add("reached");
     } else {
-      goalHint.textContent = `🎯 500K ₺ Usta Esnaf (kalan: ${formatTL(500000 - state.totalProfit)}) · 850K ₺ Tekel`;
+      goalHint.textContent = `🎯 500K ₺ Usta Esnaf (kalan: ${formatTL(500000 - state.totalProfit)}) · 850K ₺ Kral`;
       goalHint.classList.remove("reached");
     }
   }
@@ -273,6 +279,9 @@
       dockFeedback.className = "dock-hint error";
       dockFeedback.textContent = evalRes.reason;
       showFloatingPill("❌ Olmadı — başka iş dene!", 1200);
+      answerInput.classList.remove("shake");
+      void answerInput.offsetWidth;
+      answerInput.classList.add("shake");
       answerInput.select();
       return;
     }
@@ -284,13 +293,13 @@
   function finalizeRound(loc, answerText, res) {
     state.totalProfit += res.profit;
     state.history.push({ loc, answer: answerText, ...res });
-    updateCashHUD();
+    updateCashHUD(res.profit > 0);
 
     StreetScene.setShopResult(res.tier, answerText, res.profit);
 
     if (res.tier === "tekel") {
       SoundFX.chaChing();
-      showFloatingPill(`👑 TEKEL OLDUN! +${formatTL(res.profit)}`);
+      showFloatingPill(`👑 TEZGÂHI KURDUN! +${formatTL(res.profit)}`);
     } else if (res.tier === "solid") {
       SoundFX.solidProfit();
       showFloatingPill(`📈 SAĞLAM CİRO · +${formatTL(res.profit)}`);
@@ -311,7 +320,7 @@
     else if (res.tier === "cliche") revealProfit.classList.add("low");
 
     revealComment.textContent = res.comment;
-    revealExamples.innerHTML = `<strong>Bu lokasyondaki TEKEL fikirleri:</strong> ${loc.showcase.join(" · ")}`;
+    revealExamples.innerHTML = `<strong>Bu lokasyondaki efsane tezgâhlar:</strong> ${loc.showcase.join(" · ")}`;
     btnNextRound.textContent = state.roundIndex >= TOTAL_ROUNDS - 1 ? "Bilançoyu Gör →" : "Sonraki Lokasyon →";
   }
 
@@ -379,7 +388,7 @@
     const idxs = state.locations.map((l) => LOCATIONS_POOL.findIndex((x) => x.id === l.id)).filter((i) => i >= 0);
     const base = `${window.location.origin}${window.location.pathname}`;
     const url = `${base}?c=${idxs.join("-")}&p=${state.totalProfit}`;
-    const text = `⚔️ TEKEL! Meydan Okuması\n5 lokasyonda ${formatTL(state.totalProfit)} net kâr yaptım. Aynı 5 caddede beni geçebilir misin? 👇\n${url}`;
+    const text = `⚔️ TEZGÂH! Meydan Okuması\n5 lokasyonda ${formatTL(state.totalProfit)} net kâr yaptım. Aynı 5 caddede beni geçebilir misin? 👇\n${url}`;
     try {
       await navigator.clipboard.writeText(text);
       shareToast.textContent = "⚔️ Meydan okuma linki kopyalandı! WhatsApp'tan atabilirsin.";
@@ -392,8 +401,8 @@
     const { dayIndex } = getDailyInfo();
     const rank = getRankInfo(state.totalProfit);
     const grid = state.history.map((h) => h.emoji).join("");
-    const head = state.mode === "daily" ? `🏪 TEKEL! #${dayIndex}` : "🏪 TEKEL! (Sonsuz Piyasa)";
-    const text = `${head}\n${grid} · ${formatTL(state.totalProfit)}\n${rank.badge} ${rank.rank}\n"Herkesin açtığı dükkan batar — boşluğu bul!"\n${window.location.origin}`;
+    const head = state.mode === "daily" ? `🏪 TEZGÂH! #${dayIndex}` : "🏪 TEZGÂH! (Sonsuz Piyasa)";
+    const text = `${head}\n${grid} · ${formatTL(state.totalProfit)}\n${rank.badge} ${rank.rank}\n"Herkesin kurduğu tezgâh batar — boşluğu bul!"\n${window.location.origin}`;
     try {
       await navigator.clipboard.writeText(text);
       shareToast.textContent = "Sonuç kopyalandı! X veya WhatsApp'ta paylaşabilirsin.";
@@ -416,9 +425,9 @@
 
     x.textAlign = "center"; x.fillStyle = "#1e1b18";
     x.font = "96px Georgia"; x.fillText("🏪", 540, 405);
-    x.font = "bold 84px Georgia"; x.fillText("TEKEL!", 540, 510);
+    x.font = "bold 84px Georgia"; x.fillText("TEZGÂH!", 540, 510);
     x.font = "italic 32px Georgia"; x.fillStyle = "#59524a";
-    x.fillText("herkesin açtığı dükkan batar — boşluğu bul", 540, 570);
+    x.fillText("herkesin kurduğu tezgâh batar — boşluğu bul", 540, 570);
 
     const { dayIndex } = getDailyInfo();
     const rank = getRankInfo(state.totalProfit);
@@ -440,10 +449,10 @@
     });
 
     x.fillStyle = "#59524a"; x.font = "bold 30px system-ui, sans-serif";
-    x.fillText("tekel-online.vercel.app", 540, 1540);
+    x.fillText(window.location.host || "tekelonline.vercel.app", 540, 1540);
 
     const a = document.createElement("a");
-    a.download = `tekel-${dayIndex}.png`;
+    a.download = `tezgah-${dayIndex}.png`;
     a.href = c.toDataURL("image/png");
     a.click();
     shareToast.textContent = "📸 Hikâye kartı PNG olarak indirildi!";

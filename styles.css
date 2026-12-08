@@ -84,8 +84,8 @@ html, body {
   background: var(--cream);
   border: 2px solid var(--ink);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(4px);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
 }
 
 /* ==================== LANDING ==================== */
@@ -106,6 +106,13 @@ html, body {
   font-size: 38px;
   line-height: 1;
   margin-bottom: 4px;
+  display: inline-block;
+  animation: gentleFloat 3s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 .brand-title {
@@ -162,9 +169,36 @@ html, body {
 .mode-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
 
 .mode-daily {
-  background: var(--emerald);
-  outline: 3px solid rgba(226, 162, 43, 0.7);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1f7a4c 0%, #17623c 100%);
+  outline: 3px solid rgba(226, 162, 43, 0.72);
   outline-offset: 1px;
+}
+
+.mode-daily::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: skewX(-20deg);
+  animation: sheenSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sheenSweep {
+  0%, 65% { left: -80%; }
+  100% { left: 140%; }
+}
+
+.mode-pill-live::before {
+  content: "● ";
+  color: #7bf1a8;
+  font-size: 8px;
+  vertical-align: middle;
 }
 
 .mode-endless {
@@ -344,6 +378,32 @@ html, body {
   background: var(--cream-deep);
   border: 1.5px solid var(--ink);
   color: var(--emerald-dark);
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.hud-score.bump {
+  transform: scale(1.16);
+}
+
+@keyframes inputShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+.answer-input.shake {
+  border-color: var(--red);
+  animation: inputShake 0.28s ease;
+}
+
+.reveal-profit {
+  animation: profitPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+@keyframes profitPop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .mini-btn {
