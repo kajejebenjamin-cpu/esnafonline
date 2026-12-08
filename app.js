@@ -437,7 +437,7 @@
     const idxs = state.locations.map((l) => LOCATIONS_POOL.findIndex((x) => x.id === l.id)).filter((i) => i >= 0);
     const base = `${window.location.origin}${window.location.pathname}`;
     const url = `${base}?c=${idxs.join("-")}&p=${state.totalProfit}`;
-    const text = `⚔️ ESNAF.ONLINE Meydan Okuması\n5 lokasyonda ${formatTL(state.totalProfit)} net kâr yaptım. Aynı 5 caddede beni geçebilir misin? 👇\n${url}`;
+    const text = `⚔️ Esnaf Online Meydan Okuması\n5 lokasyonda ${formatTL(state.totalProfit)} net kâr yaptım. Aynı 5 caddede beni geçebilir misin? 👇\n${url}`;
     try {
       await navigator.clipboard.writeText(text);
       shareToast.textContent = "⚔️ Meydan okuma linki kopyalandı! WhatsApp'tan atabilirsin.";
@@ -450,7 +450,7 @@
     const { dayIndex } = getDailyInfo();
     const rank = getRankInfo(state.totalProfit);
     const grid = state.history.map((h) => h.emoji).join("");
-    const head = state.mode === "daily" ? `🏪 ESNAF.ONLINE #${dayIndex}` : "🏪 ESNAF.ONLINE (Sonsuz Piyasa)";
+    const head = state.mode === "daily" ? `🏪 Esnaf Online #${dayIndex}` : "🏪 Esnaf Online (Sonsuz Piyasa)";
     const text = `${head}\n${grid} · ${formatTL(state.totalProfit)}\n${rank.badge} ${rank.rank}\n"Sıradan esnaf olma, caddenin boşluğunu kap!"\n${window.location.origin}`;
     try {
       await navigator.clipboard.writeText(text);
@@ -498,7 +498,7 @@
     });
 
     x.fillStyle = "#59524a"; x.font = "bold 30px system-ui, sans-serif";
-    x.fillText(window.location.host || "tekelonline.vercel.app", 540, 1540);
+    x.fillText(window.location.host || "esnafonline.vercel.app", 540, 1540);
 
     const a = document.createElement("a");
     a.download = `esnaf-online-${dayIndex}.png`;
