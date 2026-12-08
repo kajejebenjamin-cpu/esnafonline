@@ -118,7 +118,7 @@
 
   function getRankInfo(total) {
     if (total >= 850000) {
-      return { badge: "👑", rank: "Tezgâh Kralı", desc: "Caddede rakibin kalmadı, her sokakta parayı kasa kasa topladın!" };
+      return { badge: "👑", rank: "Piyasa Tekeli", desc: "Caddede rakibin kalmadı, her sokakta parayı kasa kasa topladın!" };
     }
     if (total >= 500000) {
       return { badge: "💼", rank: "Usta Esnaf", desc: "Piyasayı iyi okuyorsun, kiraları rahatça çıkarıp kârı cebe indirdin." };
@@ -202,13 +202,13 @@
     cashFill.classList.toggle("gold", state.totalProfit >= 850000);
 
     if (state.totalProfit >= 850000) {
-      goalHint.textContent = "👑 TEZGÂH KRALI OLDUN!";
+      goalHint.textContent = "👑 PİYASA TEKELİ OLDUN!";
       goalHint.classList.add("reached");
     } else if (state.totalProfit >= 500000) {
-      goalHint.textContent = `💼 Usta Esnaf oldun! 👑 Kral için kalan: ${formatTL(850000 - state.totalProfit)}`;
+      goalHint.textContent = `💼 Usta Esnaf oldun! 👑 Tekel için kalan: ${formatTL(850000 - state.totalProfit)}`;
       goalHint.classList.add("reached");
     } else {
-      goalHint.textContent = `🎯 500K ₺ Usta Esnaf (kalan: ${formatTL(500000 - state.totalProfit)}) · 850K ₺ Kral`;
+      goalHint.textContent = `🎯 500K ₺ Usta Esnaf (kalan: ${formatTL(500000 - state.totalProfit)}) · 850K ₺ Tekel`;
       goalHint.classList.remove("reached");
     }
   }
@@ -335,7 +335,7 @@
 
     if (res.tier === "tekel") {
       SoundFX.chaChing();
-      showFloatingPill(`👑 TEZGÂHI KURDUN! +${formatTL(res.profit)}`);
+      showFloatingPill(`👑 PİYASA TEKELİ! +${formatTL(res.profit)}`);
     } else if (res.tier === "solid") {
       SoundFX.solidProfit();
       showFloatingPill(`📈 SAĞLAM CİRO · +${formatTL(res.profit)}`);
@@ -369,7 +369,7 @@
     revealMetrics.innerHTML = pills.join("");
 
     revealComment.textContent = res.comment;
-    revealExamples.innerHTML = `<strong>Bu lokasyondaki efsane tezgâhlar:</strong> ${loc.showcase.join(" · ")}`;
+    revealExamples.innerHTML = `<strong>Bu lokasyondaki efsane dükkânlar:</strong> ${loc.showcase.join(" · ")}`;
     btnNextRound.textContent = state.roundIndex >= TOTAL_ROUNDS - 1 ? "Bilançoyu Gör →" : "Sonraki Lokasyon →";
   }
 
@@ -437,7 +437,7 @@
     const idxs = state.locations.map((l) => LOCATIONS_POOL.findIndex((x) => x.id === l.id)).filter((i) => i >= 0);
     const base = `${window.location.origin}${window.location.pathname}`;
     const url = `${base}?c=${idxs.join("-")}&p=${state.totalProfit}`;
-    const text = `⚔️ TEZGÂH! Meydan Okuması\n5 lokasyonda ${formatTL(state.totalProfit)} net kâr yaptım. Aynı 5 caddede beni geçebilir misin? 👇\n${url}`;
+    const text = `⚔️ ESNAF.ONLINE Meydan Okuması\n5 lokasyonda ${formatTL(state.totalProfit)} net kâr yaptım. Aynı 5 caddede beni geçebilir misin? 👇\n${url}`;
     try {
       await navigator.clipboard.writeText(text);
       shareToast.textContent = "⚔️ Meydan okuma linki kopyalandı! WhatsApp'tan atabilirsin.";
@@ -450,8 +450,8 @@
     const { dayIndex } = getDailyInfo();
     const rank = getRankInfo(state.totalProfit);
     const grid = state.history.map((h) => h.emoji).join("");
-    const head = state.mode === "daily" ? `🏪 TEZGÂH! #${dayIndex}` : "🏪 TEZGÂH! (Sonsuz Piyasa)";
-    const text = `${head}\n${grid} · ${formatTL(state.totalProfit)}\n${rank.badge} ${rank.rank}\n"Çiğköfteci olma, caddenin boşluğunu kap!"\n${window.location.origin}`;
+    const head = state.mode === "daily" ? `🏪 ESNAF.ONLINE #${dayIndex}` : "🏪 ESNAF.ONLINE (Sonsuz Piyasa)";
+    const text = `${head}\n${grid} · ${formatTL(state.totalProfit)}\n${rank.badge} ${rank.rank}\n"Sıradan esnaf olma, caddenin boşluğunu kap!"\n${window.location.origin}`;
     try {
       await navigator.clipboard.writeText(text);
       shareToast.textContent = "Sonuç kopyalandı! X veya WhatsApp'ta paylaşabilirsin.";
@@ -474,9 +474,9 @@
 
     x.textAlign = "center"; x.fillStyle = "#1e1b18";
     x.font = "96px Georgia"; x.fillText("🏪", 540, 405);
-    x.font = "bold 84px Georgia"; x.fillText("TEZGÂH!", 540, 510);
+    x.font = "bold 76px Georgia"; x.fillText("ESNAF.ONLINE", 540, 510);
     x.font = "italic 30px Georgia"; x.fillStyle = "#59524a";
-    x.fillText("çiğköfteci olma, caddenin boşluğunu kap", 540, 570);
+    x.fillText("sıradan esnaf olma, caddenin boşluğunu kap", 540, 570);
 
     const { dayIndex } = getDailyInfo();
     const rank = getRankInfo(state.totalProfit);
@@ -501,7 +501,7 @@
     x.fillText(window.location.host || "tekelonline.vercel.app", 540, 1540);
 
     const a = document.createElement("a");
-    a.download = `tezgah-${dayIndex}.png`;
+    a.download = `esnaf-online-${dayIndex}.png`;
     a.href = c.toDataURL("image/png");
     a.click();
     shareToast.textContent = "📸 Hikâye kartı PNG olarak indirildi!";

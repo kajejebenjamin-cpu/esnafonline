@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TEZGÂH! · Günlük Türkçe ticaret ve dükkan açma oyunu</title>
-  <meta name="description" content="TEZGÂH!: Çiğköfteci olma, caddenin boşluğunu kap ve tezgâhını büyüt. 5 lokasyonda kimsenin aklına gelmeyen ama tutacak dükkanı aç!" />
+  <title>ESNAF.ONLINE · Günlük Türkçe ticaret ve dükkan açma oyunu</title>
+  <meta name="description" content="ESNAF.ONLINE: Sıradan esnaf olma, caddenin boşluğunu kap! 25 gerçek Türkiye lokasyonunda en kârlı dükkanı aç, arkadaşlarına meydan oku." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,8 +22,8 @@
     <!-- ==================== LANDING SCREEN ==================== -->
     <section id="landingScreen" class="card landing-card" aria-label="Ana menü">
       <div class="brand-badge" aria-hidden="true">🏪</div>
-      <h1 class="brand-title">TEZGÂH!</h1>
-      <p class="brand-motto">çiğköfteci olma, caddenin boşluğunu kap ve tezgâhını büyüt</p>
+      <h1 class="brand-title">ESNAF.ONLINE</h1>
+      <p class="brand-motto">sıradan esnaf olma, caddenin boşluğunu kap</p>
 
       <!-- Incoming URL Challenge Banner -->
       <div id="challengeBanner" class="challenge-banner" hidden>
@@ -53,7 +53,7 @@
         <details class="accordion">
           <summary>Nasıl oynanır</summary>
           <div class="accordion-body">
-            <p>Her oyunda <strong>5 farklı Türkiye lokasyonu</strong> gelir. Her biri için <strong>30 saniyen</strong> var.</p>
+            <p>Her oyunda <strong>5 farklı Türkiye lokasyonu</strong> ve canlı bir <strong>sokak olayı</strong> gelir. Her biri için <strong>35 saniyen</strong> var.</p>
             <p>O lokasyonda <strong>hangi dükkanı / işi açacağını</strong> yaz.</p>
             <p><strong>🐑 Klişe fikirler</strong> (ör. üniversite önüne <em>kahveci / çiğköfteci</em>): Rekabetten kâr bölünür (<strong>+10K – +30K ₺</strong>).</p>
             <p><strong>📈 Sağlam niş fikirler:</strong> Düzenli müşteri toplar (<strong>+100K – +150K ₺</strong>).</p>
@@ -140,14 +140,14 @@
               maxlength="42"
               enterkeyhint="send"
             />
-            <button type="submit" id="btnSubmit" class="btn-submit">Tezgâh Aç</button>
+            <button type="submit" id="btnSubmit" class="btn-submit">Dükkân Aç</button>
           </form>
           <div class="quick-chips" id="hintChips" aria-label="İpucu"></div>
         </div>
 
         <div id="revealPhase" hidden>
           <div class="reveal-top">
-            <span class="reveal-tier" id="revealTier">👑 TEZGÂHI KURDUN!</span>
+            <span class="reveal-tier" id="revealTier">👑 PİYASA TEKELİ!</span>
             <span class="reveal-profit" id="revealProfit">+230.000 ₺</span>
           </div>
           <div class="reveal-metrics" id="revealMetrics"></div>
@@ -168,7 +168,7 @@
       <div id="challengeResultBox" class="challenge-result-box" hidden></div>
 
       <div class="emoji-grid" id="summaryEmojiGrid"></div>
-      <div class="emoji-legend">⬜ Klişe / Batık · 🟨 Özgün · 🟧 Sağlam · 🟩 TEZGÂH KRALI</div>
+      <div class="emoji-legend">⬜ Klişe / Batık · 🟨 Özgün · 🟧 Sağlam · 🟩 PİYASA TEKELİ</div>
 
       <details class="accordion breakdown-accordion">
         <summary>5 Dükkanın Bilançosu</summary>

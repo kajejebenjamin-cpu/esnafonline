@@ -512,7 +512,7 @@ function evaluateBusinessIdea(rawInput, loc, activeEvent = null) {
       eventBonus,
       metrics,
       emoji: "🟩",
-      badge: "👑 TEZGÂHI KURDUN!",
+      badge: "👑 PİYASA TEKELİ!",
       comment: pickUniqueTemplate("tekel", templates, seed)
     };
   }
