@@ -402,7 +402,7 @@
     const rank = getRankInfo(state.totalProfit);
     const grid = state.history.map((h) => h.emoji).join("");
     const head = state.mode === "daily" ? `🏪 TEZGÂH! #${dayIndex}` : "🏪 TEZGÂH! (Sonsuz Piyasa)";
-    const text = `${head}\n${grid} · ${formatTL(state.totalProfit)}\n${rank.badge} ${rank.rank}\n"Herkesin kurduğu tezgâh batar — boşluğu bul!"\n${window.location.origin}`;
+    const text = `${head}\n${grid} · ${formatTL(state.totalProfit)}\n${rank.badge} ${rank.rank}\n"Çiğköfteci olma, caddenin boşluğunu kap!"\n${window.location.origin}`;
     try {
       await navigator.clipboard.writeText(text);
       shareToast.textContent = "Sonuç kopyalandı! X veya WhatsApp'ta paylaşabilirsin.";
@@ -426,8 +426,8 @@
     x.textAlign = "center"; x.fillStyle = "#1e1b18";
     x.font = "96px Georgia"; x.fillText("🏪", 540, 405);
     x.font = "bold 84px Georgia"; x.fillText("TEZGÂH!", 540, 510);
-    x.font = "italic 32px Georgia"; x.fillStyle = "#59524a";
-    x.fillText("herkesin kurduğu tezgâh batar — boşluğu bul", 540, 570);
+    x.font = "italic 30px Georgia"; x.fillStyle = "#59524a";
+    x.fillText("çiğköfteci olma, caddenin boşluğunu kap", 540, 570);
 
     const { dayIndex } = getDailyInfo();
     const rank = getRankInfo(state.totalProfit);
