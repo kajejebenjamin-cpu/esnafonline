@@ -322,80 +322,318 @@ function isGibberishTR(norm) {
 
 const SHOP_SUFFIX_RE = /(ci|cu|lik|hane|evi|salonu|atolye|merkez|dukkan|magaza|ofis|kafe|bar|market|tamir|servis|kiralama|bakim)$/;
 
-function evaluateBusinessIdea(rawInput, loc) {
+const NICHE_MODIFIERS = [
+  "7 24", "7/24", "gece", "mobil", "kiralama", "kiralik", "tamir", "ikinci el", "2 el",
+  "vegan", "glutensiz", "butik", "atolye", "kapsul", "abonelik", "otomat", "acil",
+  "hizli", "sessiz", "vip", "pet", "kopek", "kedi", "cocuk", "ogrenci", "self servis",
+  "ekspres", "express", "organik", "sekersiz", "diyet", "toptan", "ozel", "saatlik", "emanet"
+];
+
+const STREET_EVENTS = [
+  {
+    id: "rain",
+    label: "🌧️ Sağanak Yağmur",
+    hint: "Yağmur bastırdı, herkes ıslanmadan çözüm arıyor",
+    keywords: ["semsiye", "yagmurluk", "corap", "corba", "salep", "boza", "kuru temizleme", "kurutma", "camasir", "taksi", "transfer", "ayakkabi", "lostra", "sicak"]
+  },
+  {
+    id: "heatwave",
+    label: "☀️ Kavurucu Sıcak",
+    hint: "38°C sıcak! Serinleten işler 2 kat iş yapıyor",
+    keywords: ["buz", "limonata", "soguk", "dondurma", "smoothie", "karpuz", "meyve", "cold", "klima", "gunes", "sapka", "terlik", "su", "dus", "matcha", "bubble"]
+  },
+  {
+    id: "inflation",
+    label: "💸 Zam & Tasarruf Modu",
+    hint: "Millet cüzdanı sıkıyor; tamir, 2. el ve kiralama uçuyor",
+    keywords: ["tamir", "ikinci el", "2 el", "spot", "kiralama", "kiralik", "takas", "vintage", "thrift", "ucuz", "esnaf", "ev yemegi", "terzi", "bileme", "toptan"]
+  },
+  {
+    id: "viral",
+    label: "📱 TikTok'ta Viral Cadde",
+    hint: "Gençler fotoğraf & deneyim için bu sokağa akın ediyor",
+    keywords: ["fotobooth", "polaroid", "workshop", "atolye", "seramik", "matcha", "ramen", "taco", "bubble", "kruvasan", "vintage", "plak", "karikatur", "podcast", "figur"]
+  },
+  {
+    id: "rush",
+    label: "🚇 Yeni Metro Çıkışı",
+    hint: "Yaya trafiği 2 katına çıktı, 1 dakikalık pratik işler patlıyor",
+    keywords: ["sarj", "powerbank", "kulaklik", "emanet", "dolap", "kargo", "hizli", "acil", "wrap", "onigiri", "smoothie", "meyve", "lostra", "anahtar", "vesikalik"]
+  },
+  {
+    id: "power",
+    label: "🔋 Şarj & Konfor Krizi",
+    hint: "Herkesin telefonu %5'te, bekleyecek ve nefes alacak yer arıyorlar",
+    keywords: ["sarj", "powerbank", "kablo", "adaptor", "uyku", "kapsul", "dinlenme", "lounge", "masaj", "calisma", "sessiz", "ofis", "bekleme", "wifi", "esim"]
+  },
+  {
+    id: "night",
+    label: "🌙 Gece Hareketliliği",
+    hint: "Saat 23:00 sonrası açık kalan yer neredeyse yok",
+    keywords: ["gece", "7 24", "7/24", "corba", "kokorec", "ramen", "taco", "sofor", "transfer", "vale", "camasir", "emanet", "powerbank", "babet", "terlik"]
+  },
+  {
+    id: "weekend",
+    label: "🎉 Hafta Sonu Kalabalığı",
+    hint: "Aileler, turistler ve kalabalık gruplar caddede geziyor",
+    keywords: ["cocuk", "oyun", "pet", "kopek", "bisiklet", "scooter", "kamp", "mangal", "piknik", "hediye", "cicek", "parti", "organizasyon", "tur", "fotograf"]
+  }
+];
+
+function parseRentTL(rentStr) {
+  const digits = String(rentStr || "").replace(/[^\d]/g, "");
+  return Math.max(15000, Number(digits) || 45000);
+}
+
+const _usedCommentIdx = { tekel: [], solid: [], twist: [], cliche: [], mid: [], wildcard: [] };
+
+function resetCommentHistory() {
+  Object.keys(_usedCommentIdx).forEach((k) => { _usedCommentIdx[k] = []; });
+}
+
+function pickUniqueTemplate(bucket, templates, seed) {
+  const used = _usedCommentIdx[bucket] || [];
+  let candidates = templates.map((_, i) => i).filter((i) => !used.includes(i));
+  if (candidates.length === 0) {
+    _usedCommentIdx[bucket] = [];
+    candidates = templates.map((_, i) => i);
+  }
+  const idx = candidates[Math.abs(seed) % candidates.length];
+  _usedCommentIdx[bucket].push(idx);
+  return templates[idx];
+}
+
+function getEventForLocation(loc, seedOffset = 0) {
+  let h = seedOffset;
+  for (let i = 0; i < loc.id.length; i++) h = (h * 31 + loc.id.charCodeAt(i)) % 997;
+  return STREET_EVENTS[Math.abs(h) % STREET_EVENTS.length];
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  let curr = new Array(n + 1);
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    [prev, curr] = [curr, prev];
+  }
+  return prev[n];
+}
+
+function fuzzyMatchKeyword(norm, words, kw) {
+  if (norm.includes(kw)) return true;
+  const kwWords = kw.split(" ");
+  if (kwWords.length === 1) {
+    for (const w of words) {
+      if (w.length >= 4 && kw.includes(w)) return true;
+      if (w.length >= 4 && kw.length >= 4) {
+        const maxDist = kw.length >= 7 ? 2 : 1;
+        if (Math.abs(w.length - kw.length) <= maxDist && levenshtein(w, kw) <= maxDist) return true;
+      }
+    }
+    return false;
+  }
+  // Multi-word keyword: must have at least one significant word (>=3 chars) and all significant words must fuzzy-match
+  const sigParts = kwWords.filter((p) => p.length >= 3);
+  if (sigParts.length === 0) return false;
+  return sigParts.every((kwPart) => {
+    return words.some((w) => {
+      if (w.includes(kwPart) || (w.length >= 4 && kwPart.includes(w))) return true;
+      if (w.length < 4 || kwPart.length < 4) return false;
+      const maxDist = kwPart.length >= 7 ? 2 : 1;
+      return Math.abs(w.length - kwPart.length) <= maxDist && levenshtein(w, kwPart) <= maxDist;
+    });
+  });
+}
+
+function evaluateBusinessIdea(rawInput, loc, activeEvent = null) {
   const norm = normalizeTR(rawInput);
   if (isGibberishTR(norm)) {
     return { accepted: false, reason: "Anlamlı bir dükkan veya iş fikri yaz (ör. çamaşırhane, oto anahtarcı)!" };
   }
 
+  const label = rawInput.trim();
+  const rentTL = parseRentTL(loc.rent);
   let hash = 0;
-  for (let i = 0; i < norm.length; i++) hash = (hash * 31 + norm.charCodeAt(i)) % 1000;
+  for (let i = 0; i < norm.length; i++) hash = (hash * 31 + norm.charCodeAt(i)) % 10000;
+  const seed = hash + loc.id.length * 13;
+  const words = norm.split(" ").filter(Boolean);
 
-  const matchesList = (list) => list.some((kw) => norm.includes(kw) || (kw.length >= 5 && norm.split(" ").some((w) => w.length >= 4 && kw.includes(w))));
+  const matchesList = (list) => list.some((kw) => fuzzyMatchKeyword(norm, words, kw));
+  const hasModifier = NICHE_MODIFIERS.some((m) => fuzzyMatchKeyword(norm, words, m));
+  const eventHit = Boolean(activeEvent && activeEvent.keywords.some((kw) => fuzzyMatchKeyword(norm, words, kw)));
+  const eventBonus = eventHit ? 30000 : 0;
+
+  const buildMetrics = (profit, tier) => {
+    const totalWithEvent = profit + eventBonus;
+    const rentMultiple = (totalWithEvent / rentTL).toFixed(1);
+    let customers, rivals;
+    if (tier === "tekel") {
+      customers = 260 + (seed % 210);
+      rivals = seed % 2; // 0 or 1
+    } else if (tier === "solid") {
+      customers = 140 + (seed % 110);
+      rivals = 2 + (seed % 3);
+    } else if (tier === "mid") {
+      customers = 85 + (seed % 75);
+      rivals = 1 + (seed % 4);
+    } else {
+      customers = 18 + (seed % 34);
+      rivals = 6 + (seed % 11); // 6..16 varied rivals!
+    }
+    return { customers, rivals, rentMultiple };
+  };
 
   // 1. TEZGÂH KRALI (Monopoly / Genius niche)
   if (matchesList(loc.monopoly)) {
     const profit = 200000 + Math.floor((hash % 5) * 12500);
+    const metrics = buildMetrics(profit, "tekel");
+    const templates = [
+      `Tam 12'den! "${label}" için kapıda sabahın köründe sıra oluştu, caddenin tek adresi sensin.`,
+      `Piyasanın kör noktasını yakaladın! "${label}" açıldığı hafta mahalle WhatsApp gruplarına düştü.`,
+      `Efsane ticaret zekâsı! ${loc.tag} kitlesi tam olarak "${label}" arıyordu, kasa kilitlenmiyor.`,
+      `Rakipsiz hamle! "${label}" yüzünden yan dükkânlar bile senin müşterinden nasipleniyor.`,
+      `Bunu kimse akıl edemedi! "${label}" kirayı ilk 4 günde çıkardı, gerisi saf kâr.`,
+      `Caddenin gizli madenini buldun! "${label}" günde ${metrics.customers} kişiyi içeri çekiyor.`,
+      `Şubeleşme vakti! "${label}" o kadar tuttu ki karşı caddeden bile sana geliyorlar.`
+    ];
     return {
       accepted: true,
       tier: "tekel",
       profit,
+      eventHit,
+      eventBonus,
+      metrics,
       emoji: "🟩",
       badge: "👑 TEZGÂHI KURDUN!",
-      comment: `Kimsenin aklına gelmeyen tam nokta atışı bir boşluk yakaladın! "${rawInput.trim()}" önünde kuyruk uzuyor.`
+      comment: pickUniqueTemplate("tekel", templates, seed)
     };
   }
 
   // 2. SOLID (Smart, steady profit)
   if (matchesList(loc.solid)) {
-    const profit = 110000 + Math.floor((hash % 5) * 10000);
+    const profit = 115000 + Math.floor((hash % 5) * 10000);
+    const metrics = buildMetrics(profit, "solid");
+    const templates = [
+      `Sağlam esnaflık! "${label}" ${loc.tag} trafiğinde düzenli müdavim kitlesi topladı.`,
+      `Ayağı yere basan tercih: "${label}" kirayı rahatça çıkarıp her ay düzenli kâr bırakıyor.`,
+      `Temiz iş! Caddede ${metrics.rivals} benzer yer olsa da "${label}" kalitesiyle müşteri kapıyor.`,
+      `Risksiz ve akıllı hamle: "${label}" özellikle öğle ve akşam yoğunluğunda hiç boş kalmıyor.`,
+      `Güzel okudun! "${label}" bu kitlenin temel ihtiyacına dokunduğu için kasa her gün dolu.`,
+      `İstikrarlı ciro! "${label}" bir anda patlamasa da ay sonunda yüz güldüren net kâr yazdı.`
+    ];
     return {
       accepted: true,
       tier: "solid",
       profit,
+      eventHit,
+      eventBonus,
+      metrics,
       emoji: "🟧",
       badge: "📈 SAĞLAM CİRO",
-      comment: `Akıllı seçim! "${rawInput.trim()}" bu lokasyonda kirayı rahat çıkarıp güzel kâr bırakıyor.`
+      comment: pickUniqueTemplate("solid", templates, seed)
     };
   }
 
-  // 3. CLICHE (Everyone opens this -> competition kills margin!)
+  // 3. CLICHE — UNLESS upgraded with a smart niche modifier!
   if (matchesList(loc.cliche)) {
+    if (hasModifier) {
+      const profit = 125000 + Math.floor((hash % 4) * 11000);
+      const metrics = buildMetrics(profit, "solid");
+      const templates = [
+        `Zeki dokunuş! Normalde bu sektör doluydu ama "${label}" farkıyla kalabalıktan sıyrıldın.`,
+        `Klişeyi ters köşe yaptın! "${label}" konsepti rakiplerin arasından parlayıp özel müşteri çekti.`,
+        `Farklılaşma kazandırdı! Herkes klasik açarken "${label}" hamlesi seni öne taşıdı.`,
+        `İyi kıvırdın! Klasik sektöre "${label}" yorumu katınca ciroyu kurtarıp kâra geçtin.`
+      ];
+      return {
+        accepted: true,
+        tier: "solid",
+        profit,
+        eventHit,
+        eventBonus,
+        metrics,
+        emoji: "🟧",
+        badge: "✨ FARKLI KONSEPT",
+        comment: pickUniqueTemplate("twist", templates, seed)
+      };
+    }
+
     const profit = 15000 + Math.floor((hash % 4) * 5000);
+    const metrics = buildMetrics(profit, "cliche");
+    const templates = [
+      `Eyvah! Aynı caddede zaten ${metrics.rivals} tane benzer "${label}" var; fiyat kırarken kâr eridi.`,
+      `Klasik tuzağa düştün! "${label}" tabelasını asar asmaz yanındaki ${metrics.rivals} rakip indirim patlattı.`,
+      `Piyasa buna doymuş: ${loc.tag} tarafında adım başı "${label}" olduğu için müşteri bölündü.`,
+      `Kira yükü ağır bastı! "${label}" fikrini herkes düşündüğü için günde anca ${metrics.customers} kişi uğradı.`,
+      `Sürüye karıştın! "${label}" ile ay sonu kirayı zor denkleştirdin, kasa neredeyse boş.`,
+      `Çok tanıdık bir hikâye: 3 ay sonra camda "DEVREDİLİR" yazısı göründü — bu sokakta ${metrics.rivals} rakip vardı!`,
+      `Rekabet acımasız! "${label}" için reklam bile kurtarmadı, müşteri eski bildiği yere gitti.`
+    ];
     return {
       accepted: true,
       tier: "cliche",
       profit,
+      eventHit,
+      eventBonus,
+      metrics,
       emoji: "⬜",
       badge: "🐑 REKABETTEN EZİLDİN",
-      comment: `Eyvah! Yan sokakta zaten 11 tane "${rawInput.trim()}" var. Müşteri bölündü, anca kirayı kurtardın!`
+      comment: pickUniqueTemplate("cliche", templates, seed)
     };
   }
 
-  // 4. General Valid Business Root or Turkish Shop Suffix (-ci, -hane, -evi, etc.)
-  const words = norm.split(" ");
+  // 4. General Valid Business Root or Turkish Shop Suffix
   const hasShopFeel = GENERAL_BUSINESS_ROOTS.some((r) => norm.includes(r)) || words.some((w) => w.length >= 5 && SHOP_SUFFIX_RE.test(w));
   if (hasShopFeel) {
     const profit = 90000 + Math.floor((hash % 5) * 11000);
+    const metrics = buildMetrics(profit, "mid");
+    const templates = [
+      `Özgün bakış! "${label}" bu caddede kendi niş müdavimlerini oluşturmayı başardı.`,
+      `Farklı bir soluk! "${label}" vitrinini görenler merak edip içeri girdi, ciro tatmin edici.`,
+      `Sıradan değil! "${label}" beklediğinden iyi tuttu, ${loc.tag} tarafında konuşulmaya başladı.`,
+      `Kendi kulvarını açtın: "${label}" rekabetsiz ortamda temiz bir aylık kâr bıraktı.`,
+      `Yaratıcı esnaflık! "${label}" ilk ay temkinli başladı ama ikinci haftadan itibaren hızlandı.`
+    ];
     return {
       accepted: true,
       tier: "mid",
       profit,
+      eventHit,
+      eventBonus,
+      metrics,
       emoji: "🟨",
       badge: "💡 ÖZGÜN FİKİR",
-      comment: `Farklı bir bakış! "${rawInput.trim()}" bu caddede kendi özel müşterisini çekmeyi başardı.`
+      comment: pickUniqueTemplate("mid", templates, seed)
     };
   }
 
-  // 5. Accept any real Turkish phrase as a creative wildcard (ZERO unfair rejections!)
+  // 5. Wildcard creative answer
   const profit = 65000 + Math.floor((hash % 5) * 9000);
+  const metrics = buildMetrics(profit, "mid");
+  const templates = [
+    `Cesur deney! "${label}" herkesi şaşırttı, meraktan gelenlerle fena olmayan bir ciro yaptı.`,
+    `Sıradışı hamle! "${label}" sosyal medyada birkaç videoya çıkınca kirayı rahatça kurtardı.`,
+    `Beklenmedik fikir! "${label}" tam nokta atışı olmasa da farklılığıyla müşteri çekti.`,
+    `Risk aldın ama batmadın! "${label}" caddede dikkat çekip orta karar bir kâr yazdı.`
+  ];
   return {
     accepted: true,
     tier: "mid",
     profit,
+    eventHit,
+    eventBonus,
+    metrics,
     emoji: "🟨",
     badge: "🎲 RİSKLİ DENEME",
-    comment: `Cesur ve sıradışı hamle! "${rawInput.trim()}" meraktan müşteri çekti, fena olmayan bir ciro yaptı.`
+    comment: pickUniqueTemplate("wildcard", templates, seed)
   };
 }
 

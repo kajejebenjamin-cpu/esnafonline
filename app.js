@@ -38,6 +38,7 @@
   const cashFill = document.getElementById("cashFill");
   const goalHint = document.getElementById("goalHint");
   const locTag = document.getElementById("locTag");
+  const locEvent = document.getElementById("locEvent");
   const locRent = document.getElementById("locRent");
   const locPrompt = document.getElementById("locPrompt");
   const timerBarFill = document.getElementById("timerBarFill");
@@ -52,6 +53,7 @@
 
   const revealTier = document.getElementById("revealTier");
   const revealProfit = document.getElementById("revealProfit");
+  const revealMetrics = document.getElementById("revealMetrics");
   const revealComment = document.getElementById("revealComment");
   const revealExamples = document.getElementById("revealExamples");
   const btnNextRound = document.getElementById("btnNextRound");
@@ -76,6 +78,8 @@
     locations: [],
     roundIndex: 0,
     totalProfit: 0,
+    streak: 0,
+    activeEvent: null,
     timeLeft: ROUND_SECONDS,
     timerId: null,
     history: [],
@@ -178,7 +182,9 @@
     state.mode = mode;
     state.roundIndex = 0;
     state.totalProfit = 0;
+    state.streak = 0;
     state.history = [];
+    resetCommentHistory();
     showScreen("game");
     startRound();
   }
@@ -213,6 +219,9 @@
     state.timeLeft = ROUND_SECONDS;
 
     const { dayIndex } = getDailyInfo();
+    const eventSeed = state.mode === "endless" ? Math.floor(Math.random() * 999) : (dayIndex * 37 + state.roundIndex * 11);
+    state.activeEvent = getEventForLocation(loc, eventSeed);
+
     roundLabel.textContent = `Dükkan ${state.roundIndex + 1}/${TOTAL_ROUNDS}`;
     if (state.mode === "daily") modeLabel.textContent = `GÜNÜN CADDESİ #${dayIndex}`;
     else if (state.mode === "challenge") modeLabel.textContent = `⚔️ MEYDAN OKUMA (${Math.round(state.incomingChallenge.targetProfit / 1000)}K ₺)`;
@@ -220,6 +229,7 @@
 
     updateCashHUD();
     locTag.textContent = loc.tag;
+    locEvent.textContent = state.activeEvent.label;
     locRent.textContent = `Kira: ${loc.rent}`;
     locPrompt.textContent = loc.prompt;
 
@@ -232,7 +242,7 @@
     answerInput.value = "";
     hintChips.innerHTML = `
       <span class="hint-chip">💡 ${loc.audienceHint}</span>
-      <span class="hint-chip">🧭 İpucu: Kiralama · Acil Hizmet · Niş Ürün</span>
+      <span class="hint-chip">⚡ ${state.activeEvent.hint}</span>
     `;
 
     setTimeout(() => answerInput.focus(), 60);
@@ -258,6 +268,7 @@
 
   function handleTimeout(loc) {
     SoundFX.clicheSlam();
+    state.streak = 0;
     const res = {
       tier: "cliche",
       profit: 0,
@@ -272,7 +283,7 @@
     e.preventDefault();
     const val = answerInput.value.trim();
     const loc = state.locations[state.roundIndex];
-    const evalRes = evaluateBusinessIdea(val, loc);
+    const evalRes = evaluateBusinessIdea(val, loc, state.activeEvent);
 
     if (!evalRes.accepted) {
       SoundFX.reject();
@@ -287,7 +298,32 @@
     }
 
     clearInterval(state.timerId);
-    finalizeRound(loc, val, evalRes);
+
+    // Speed & Streak Bonuses
+    let speedBonus = 0;
+    let streakBonus = 0;
+    if (evalRes.tier === "tekel" || evalRes.tier === "solid") {
+      state.streak += 1;
+      if (state.streak === 2) streakBonus = 20000;
+      else if (state.streak === 3) streakBonus = 35000;
+      else if (state.streak >= 4) streakBonus = 50000;
+    } else {
+      state.streak = 0;
+    }
+
+    if (evalRes.tier !== "cliche" && state.timeLeft >= 20) {
+      speedBonus = 15000;
+    }
+
+    const totalRoundProfit = evalRes.profit + (evalRes.eventBonus || 0) + speedBonus + streakBonus;
+    finalizeRound(loc, val, {
+      ...evalRes,
+      baseProfit: evalRes.profit,
+      profit: totalRoundProfit,
+      speedBonus,
+      streakBonus,
+      streakCount: state.streak
+    });
   }
 
   function finalizeRound(loc, answerText, res) {
@@ -318,6 +354,19 @@
     revealProfit.className = "reveal-profit";
     if (res.tier === "mid") revealProfit.classList.add("mid");
     else if (res.tier === "cliche") revealProfit.classList.add("low");
+
+    const pills = [];
+    if (res.metrics) {
+      pills.push(`<span class="metric-pill">👥 ~${res.metrics.customers} müşteri/gün</span>`);
+      const rivalCls = res.metrics.rivals >= 6 ? "metric-pill warn" : "metric-pill";
+      const rivalText = res.metrics.rivals === 0 ? "0 rakip (Tekel!)" : `${res.metrics.rivals} rakip`;
+      pills.push(`<span class="${rivalCls}">⚔️ ${rivalText}</span>`);
+      pills.push(`<span class="metric-pill">📊 ${res.metrics.rentMultiple}x kira</span>`);
+    }
+    if (res.eventBonus > 0) pills.push(`<span class="metric-pill bonus">✨ Olay Bonusu +${Math.round(res.eventBonus / 1000)}K</span>`);
+    if (res.speedBonus > 0) pills.push(`<span class="metric-pill bonus">⚡ Hızlı Karar +${Math.round(res.speedBonus / 1000)}K</span>`);
+    if (res.streakBonus > 0) pills.push(`<span class="metric-pill bonus">🔥 ${res.streakCount}x Seri +${Math.round(res.streakBonus / 1000)}K</span>`);
+    revealMetrics.innerHTML = pills.join("");
 
     revealComment.textContent = res.comment;
     revealExamples.innerHTML = `<strong>Bu lokasyondaki efsane tezgâhlar:</strong> ${loc.showcase.join(" · ")}`;
