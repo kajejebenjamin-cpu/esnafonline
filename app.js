@@ -474,7 +474,7 @@
 
     x.textAlign = "center"; x.fillStyle = "#1e1b18";
     x.font = "96px Georgia"; x.fillText("🏪", 540, 405);
-    x.font = "bold 76px Georgia"; x.fillText("ESNAF.ONLINE", 540, 510);
+    x.font = "bold 76px Georgia"; x.fillText("ESNAF ONLİNE", 540, 510);
     x.font = "italic 30px Georgia"; x.fillStyle = "#59524a";
     x.fillText("sıradan esnaf olma, caddenin boşluğunu kap", 540, 570);
 
